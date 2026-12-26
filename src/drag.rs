@@ -35,7 +35,13 @@ pub fn drag_tile(
 
     for (entity, mut draggable, mut transform) in &mut query {
         if mouse_input.pressed(MouseButton::Left) && draggable.is_dragging {
-            transform.translation = world_position.extend(transform.translation.z);
+            if mouse_input.just_pressed(MouseButton::Right) {
+                // Similar to chess.com and friends, right click while dragging cancels
+                draggable.is_dragging = false;
+                transform.translation = draggable.last_position.extend(transform.translation.z);
+            } else {
+                transform.translation = world_position.extend(transform.translation.z);
+            }
             break;
         }
 
